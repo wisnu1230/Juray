@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 Clan Ranking Championship</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b,#111827);
+    color:white;
+    padding:10px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#facc15;
+    margin-bottom:15px;
+}
+
+.table-box{
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 0 20px rgba(0,255,255,.3);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:rgba(255,255,255,.05);
+}
+
+th{
+    background:#0284c7;
+    padding:10px;
+}
+
+td{
+    padding:7px 10px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+tbody tr:hover{
+    background:rgba(255,255,255,.08);
+}
+
+.rank{
+    text-align:center;
+    font-weight:bold;
+    font-size:16px;
+}
+
+.point{
+    text-align:center;
+}
+
+.point input{
+    width:80px;
+    padding:5px;
+    border:none;
+    border-radius:8px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.rank1{
+    background:rgba(255,215,0,.18);
+}
+
+.rank2{
+    background:rgba(192,192,192,.18);
+}
+
+.rank3{
+    background:rgba(205,127,50,.18);
+}
+
+/* ===== Clan ===== */
+
+.clan{
+    display:flex;
+    align-items:center;
+}
+
+.logo-main{
+    width:38px;
+    height:38px;
+    background:transparent;
+}
+
+.logo-extra{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    object-fit:cover;
+    background:white;
+}
+
+.extra-logo-group{
+    display:flex;
+    gap:5px;
+}
+
+.logo-click{
+    cursor:pointer;
+    transition:.3s;
+}
+
+.logo-click:hover{
+    transform:scale(1.15);
+    box-shadow:0 0 15px cyan;
+}
+
+.clan-name-input{
+    flex:1;
+    margin-left:12px;
+    margin-right:12px;
+    background:transparent;
+    border:none;
+    color:white;
+    font-size:15px;
+    font-weight:bold;
+    outline:none;
+}
+
+.clan-name-input:focus{
+    border-bottom:2px solid cyan;
+}
+
+.menu{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-bottom:15px;
+}
+
+.menu button{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    background:#0284c7;
+    color:white;
+    transition:.3s;
+}
+
+.menu button:hover{
+    background:#0ea5e9;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏆 CLAN RANKING CHAMPIONSHIP 🏆</h1>
+
+
+<div class="menu">
+    <button onclick="exportData()">Export Data</button>
+
+    <button onclick="document.getElementById('importFile').click()">
+        Import Data
+    </button>
+
+    <input
+        type="file"
+        id="importFile"
+        accept=".json"
+        onchange="importData(event)"
+        hidden>
+</div>
+
+<div class="table-box">
+
+<table>
+
+<thead>
+<tr>
+<th width="10%">Rank</th>
+<th width="65%">Clan</th>
+<th width="25%">Poin</th>
+</tr>
+</thead>
+
+<tbody id="rankingTable"></tbody>
+
+</table>
+
+</div>
+</div>
+
+<script>
+
+// ===================
+// DATA AWAL
+// ===================
+
+const defaultData = [
+
+{clan:"Clan Alpha",logo1:"./logoclan/jinxpro.png",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:1000},
+{clan:"Clan Bravo",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:950},
+{clan:"Clan Cobra",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:900},
+{clan:"Clan Dragon",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:850},
+{clan:"Clan Eagle",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:800},
+{clan:"Clan Falcon",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:750},
+{clan:"Clan Ghost",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:700},
+{clan:"Clan Hunter",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:650},
+{clan:"Clan Inferno",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:600},
+{clan:"Clan Jaguar",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:550},
+{clan:"Clan Knight",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:500},
+{clan:"Clan Lightning",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:450},
+{clan:"Clan Monster",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:400},
+{clan:"Clan Ninja",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:350},
+{clan:"Clan Omega",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:300},
+{clan:"Clan Phoenix",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:250},
+{clan:"Clan Quantum",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:200},
+{clan:"Clan Raider",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:150},
+{clan:"Clan Spartan",logo1:"",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:100},
+{clan:"Clan Titan",logo1:"./logoclan/jinxpro.png",logo2:"https://via.placeholder.com/80",logo3:"https://via.placeholder.com/80",poin:50}
+
+];
+
+let data = JSON.parse(localStorage.getItem("clanRanking")) || defaultData;
+
+
+// ===================
+// SIMPAN DATA
+// ===================
+
+function saveData(){
+    localStorage.setItem("clanRanking",JSON.stringify(data));
+}
+
+
+// ===================
+// UBAH NAMA CLAN
+// ===================
+
+function updateClanName(index,value){
+    data[index].clan=value;
+    saveData();
+}
+
+
+// ===================
+// UBAH POIN
+// ===================
+
+function updatePoint(index,value){
+    data[index].poin=parseInt(value)||0;
+    renderTable();
+}
+
+
+// ===================
+// UPLOAD LOGO
+// ===================
+
+function uploadLogo(index,logo){
+
+    const input=document.createElement("input");
+
+    input.type="file";
+    input.accept="image/*";
+
+    input.onchange=function(){
+
+        const file=this.files[0];
+
+        if(file){
+
+            const reader=new FileReader();
+
+            reader.onload=function(e){
+
+                data[index]["logo"+logo]=e.target.result;
+
+                saveData();
+
+                renderTable();
+
+            }
+
+            reader.readAsDataURL(file);
+
+        }
+
+    }
+
+    input.click();
+
+}
+
+
+// ===================
+// TABEL
+// ===================
+
+function renderTable(){
+
+    data.sort((a,b)=>b.poin-a.poin);
+
+    let html="";
+
+    data.forEach((item,index)=>{
+
+        let warna="";
+
+        if(index===0) warna="rank1";
+        else if(index===1) warna="rank2";
+        else if(index===2) warna="rank3";
+
+        html+=`
+
+        <tr class="${warna}">
+
+            <td class="rank">
+                ${index+1}
+            </td>
+
+            <td class="clan">
+
+                <img
+                class="logo-main logo-click"
+                src="${item.logo1}"
+                onclick="uploadLogo(${index},1)"
+                title="Klik untuk mengganti logo utama">
+
+                <input
+                class="clan-name-input"
+                type="text"
+                value="${item.clan}"
+                onchange="updateClanName(${index},this.value)">
+
+                <div class="extra-logo-group">
+
+                    <img
+                    class="logo-extra logo-click"
+                    src="${item.logo2}"
+                    onclick="uploadLogo(${index},2)"
+                    title="Klik untuk mengganti logo kedua">
+
+                    <img
+                    class="logo-extra logo-click"
+                    src="${item.logo3}"
+                    onclick="uploadLogo(${index},3)"
+                    title="Klik untuk mengganti logo ketiga">
+
+                </div>
+
+            </td>
+
+            <td class="point">
+
+                <input
+                type="number"
+                value="${item.poin}"
+                onchange="updatePoint(${index},this.value)">
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+    document.getElementById("rankingTable").innerHTML=html;
+
+    saveData();
+
+}
+
+renderTable();
+
+
+function exportData(){
+
+    const jsonData = JSON.stringify(data, null, 2);
+
+    const blob = new Blob([jsonData], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "ranking-clan.json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+function importData(event){
+
+    const file = event.target.files[0];
+
+    if(!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+
+        try{
+
+            data = JSON.parse(e.target.result);
+
+            saveData();
+
+            renderTable();
+
+            alert("Data berhasil diimport!");
+
+        }
+        catch{
+
+            alert("File JSON tidak valid.");
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+}s
+
+</script>
+
+</body>
+</html>
